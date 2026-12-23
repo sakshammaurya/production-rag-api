@@ -1,10 +1,13 @@
 import logging
 import re
+from pathlib import Path
 from time import perf_counter
 from typing import Annotated
 from uuid import uuid4
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.auth import TenantContext, authenticate_tenant
 from app.chunking import chunk_text
@@ -28,6 +31,9 @@ app = FastAPI(
     version="0.1.0",
     description="A small, testable RAG service with source-grounded answers.",
 )
+
+_STATIC_DIR = Path(__file__).parent / "static"
+app.mount("/static", StaticFiles(directory=_STATIC_DIR), name="static")
 
 
 @app.middleware("http")
@@ -54,6 +60,11 @@ async def add_request_id(request: Request, call_next):
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/", include_in_schema=False)
+def web_interface() -> FileResponse:
+    return FileResponse(_STATIC_DIR / "index.html")
 
 
 @app.post("/v1/documents", response_model=IngestResponse, status_code=201)
