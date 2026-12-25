@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Upload PDFs and ask source-grounded questions using the local RAG API." />
+    <title>Grounded — Local document Q&A</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Grounded home">
+          <span class="brand-mark" aria-hidden="true">G</span>
+          <span>
+            <strong>Grounded</strong>
+            <small>Local document intelligence</small>
+          </span>
+        </a>
+        <div class="connection" id="connection-status" role="status">
+          <span class="connection-dot" aria-hidden="true"></span>
+          <span>Checking local API</span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="library" aria-labelledby="library-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Knowledge base</p>
+              <h1 id="library-title">Your sources</h1>
+            </div>
+            <span class="source-count" id="source-count">0</span>
+          </div>
+
+          <form id="upload-form" class="upload-form">
+            <label class="drop-zone" id="drop-zone" for="pdf-file">
+              <input id="pdf-file" name="file" type="file" accept="application/pdf,.pdf" required />
+              <span class="upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" /></svg>
+              </span>
+              <strong>Drop a PDF here</strong>
+              <span>or choose a file · max 10 MB</span>
+            </label>
+            <div class="file-preview" id="file-preview" hidden>
+              <span class="pdf-badge">PDF</span>
+              <span class="file-details">
+                <strong id="file-name"></strong>
+                <small id="file-size"></small>
+              </span>
+              <button class="icon-button" id="clear-file" type="button" aria-label="Remove selected file">×</button>
+            </div>
+            <button class="primary-button" id="upload-button" type="submit" disabled>
+              <span>Index document</span>
+              <span class="button-spinner" aria-hidden="true"></span>
+            </button>
+          </form>
+
+          <div class="document-list" id="document-list" aria-live="polite">
+            <div class="empty-library" id="empty-library">
+              <p>Uploaded documents will appear here for this browser session.</p>
+            </div>
+          </div>
+
+          <details class="settings">
+            <summary>Local connection</summary>
+            <label for="api-key">Tenant API key</label>
+            <div class="key-field">
+              <input id="api-key" type="password" autocomplete="off" placeholder="Enter your local API key" />
+              <button id="toggle-key" type="button" aria-label="Show API key">Show</button>
+            </div>
+            <p>Kept only in this browser tab and sent as <code>X-API-Key</code>.</p>
+          </details>
+        </aside>
+
+        <section class="chat" aria-labelledby="chat-title">
+          <div class="chat-heading">
+            <div>
+              <p class="eyebrow">Source-grounded answers</p>
+              <h2 id="chat-title">Ask your documents</h2>
+            </div>
+            <button class="text-button" id="clear-chat" type="button">Clear conversation</button>
+          </div>
+
+          <div class="messages" id="messages" aria-live="polite">
+            <div class="welcome" id="welcome-message">
+              <div class="welcome-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Zm0 0v16M8 7h8M8 11h6" /></svg>
+              </div>
+              <h3>Answers you can verify</h3>
+              <p>Upload a text-based PDF, then ask a question. Every answer includes the retrieved page and passage used as evidence.</p>
+              <div class="suggestions" aria-label="Example questions">
+                <button type="button">What are the main policies?</button>
+                <button type="button">Summarize the key deadlines.</button>
+                <button type="button">What does the document not cover?</button>
+              </div>
+            </div>
+          </div>
+
+          <form class="composer" id="question-form">
+            <label class="sr-only" for="question">Ask a question about your documents</label>
+            <textarea id="question" rows="1" maxlength="4000" placeholder="Ask a question about your documents…" required></textarea>
+            <button id="ask-button" type="submit" aria-label="Ask question" disabled>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 14-7-4.5 14-3-5.5L5 12Zm6.5 1.5L19 5" /></svg>
+            </button>
+            <p class="composer-note">Local Ollama generation can take several minutes on CPU.</p>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="alert" hidden></div>
+  </body>
+</html>

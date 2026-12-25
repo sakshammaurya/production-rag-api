@@ -20,6 +20,20 @@ def test_health_endpoint():
     assert len(response.headers["X-Request-ID"]) == 32
 
 
+def test_web_interface_and_static_assets_are_served():
+    with TestClient(app) as client:
+        page = client.get("/")
+        script = client.get("/static/app.js")
+        stylesheet = client.get("/static/styles.css")
+
+    assert page.status_code == 200
+    assert "Grounded — Local document Q&A" in page.text
+    assert "/v1/documents/pdf" in script.text
+    assert "/v1/ask" in script.text
+    assert stylesheet.status_code == 200
+    assert "--accent" in stylesheet.text
+
+
 def test_valid_request_id_is_preserved():
     with TestClient(app) as client:
         response = client.get("/health", headers={"X-Request-ID": "test-run.123"})

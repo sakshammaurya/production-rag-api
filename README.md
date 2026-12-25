@@ -109,6 +109,7 @@ or concurrency benchmark.
 
 | Endpoint | Purpose |
 |---|---|
+| `GET /` | Local PDF upload and cited document-Q&A interface |
 | `GET /health` | Liveness check |
 | `POST /v1/documents` | Chunk, embed, and store a text document |
 | `POST /v1/documents/pdf` | Extract, chunk, embed, and store a PDF with page numbers |
@@ -116,6 +117,19 @@ or concurrency benchmark.
 
 `GET /health` is public. Every `/v1/*` request requires `X-API-Key`. The server maps that key to a
 tenant from `TENANT_API_KEYS`; clients never supply or override `tenant_id`.
+
+### Local web interface
+
+Open `http://127.0.0.1:8000/` after starting the Docker Compose stack. Enter one of the tenant keys
+configured in `TENANT_API_KEYS`, upload a text-based PDF, and ask questions in the same page. The
+client renders citations from the API's structured `sources` array, including page numbers,
+retrieved passages, and similarity scores. The key and the UI's document list are stored only in
+the current browser tab's session storage; the PDFs and embeddings remain in PostgreSQL under the
+tenant resolved by the server.
+
+The interface is a thin, buildless client over the existing API rather than a second RAG
+implementation. It does not add OCR, document sharing, conversation persistence, or per-document
+retrieval selection.
 
 ### Example: ingest a document
 
@@ -196,7 +210,8 @@ Prerequisites: Docker Desktop (or Docker Engine with the Compose plugin) and Oll
 
    The database schema is applied automatically when the PostgreSQL data volume is first initialized. The API waits for PostgreSQL's health check before starting.
 
-3. Open `http://127.0.0.1:8000/docs`. Check `GET /health` first.
+3. Open `http://127.0.0.1:8000/` for the document Q&A interface. The OpenAPI documentation remains
+   available at `http://127.0.0.1:8000/docs`.
 
 4. Stop the services with `Ctrl+C`, then run:
 
